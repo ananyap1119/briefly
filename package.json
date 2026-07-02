@@ -1,0 +1,139 @@
+{
+  "name": "briefly",
+  "publishConfig": {
+    "access": "public"
+  },
+  "version": "0.3.0",
+  "description": "Meeting notes taker in Indian languages",
+  "type": "module",
+  "main": "./dist-app/app/main/main.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "briefly": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "native/macos/BrieflyCapture.swift",
+    "native/macos/briefly-capture",
+    "README.md",
+    "GOALS.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p . && node scripts/finalize-cli.cjs",
+    "build:native": "swiftc -O native/macos/BrieflyCapture.swift -o native/macos/briefly-capture -framework AVFoundation -framework ScreenCaptureKit -framework CoreMedia",
+    "build:native:windows": "dotnet publish native/windows/BrieflyCapture.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o native/windows/bin",
+    "build:app": "tsc -p app/tsconfig.json && node scripts/copy-renderer.cjs",
+    "build:all": "npm run build && npm run build:native && npm run build:app",
+    "build:all:windows": "npm run build && npm run build:native:windows && npm run build:app",
+    "app:dist:windows": "npm run build:all:windows && electron-builder --win nsis",
+    "app:dev": "npm run build:app && node scripts/start-electron.cjs",
+    "app:dmg": "npm run build:all && electron-builder --mac dmg",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run",
+    "lint": "tsc -p . --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.92.0",
+    "commander": "^14.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "electron": "^42.0.0",
+    "electron-builder": "^26.8.1",
+    "tsx": "^4.19.2",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.5"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "keywords": [
+    "meeting-bot",
+    "transcription",
+    "ai-agents",
+    "claude",
+    "erp",
+    "zoom",
+    "google-meet",
+    "recall-ai"
+  ],
+  "homepage": "https://github.com/ananyap1119/briefly",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ananyap1119/briefly.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ananyap1119/briefly/issues"
+  },
+  "build": {
+    "appId": "com.briefly.app",
+    "productName": "Briefly",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist-dmg"
+    },
+    "files": [
+      "dist-app/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "identity": null,
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Briefly records your microphone to transcribe meetings.",
+        "NSScreenCaptureUsageDescription": "Briefly captures system audio to transcribe other participants in meetings.",
+        "LSMinimumSystemVersion": "13.0"
+      },
+      "extraResources": [
+        {
+          "from": "native/macos/briefly-capture",
+          "to": "briefly-capture"
+        },
+        {
+          "from": "app/renderer",
+          "to": "renderer"
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "extraResources": [
+        {
+          "from": "native/windows/bin/briefly-capture.exe",
+          "to": "briefly-capture.exe"
+        },
+        {
+          "from": "app/renderer",
+          "to": "renderer"
+        }
+      ]
+    },
+    "dmg": {
+      "title": "Briefly ${version}",
+      "writeUpdateInfo": false
+    },
+    "asar": true
+  }
+}
